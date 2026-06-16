@@ -1,0 +1,49 @@
+config:
+target: "http://localhost:3001"
+
+phases:
+- duration: 10
+arrivalRate: 2
+name: "Warm up"
+
+```
+- duration: 30
+  arrivalRate: 2
+  rampTo: 50
+  name: "Ramp up"
+
+- duration: 20
+  arrivalRate: 50
+  name: "Peak load"
+```
+
+ensure:
+p95: 1000
+maxErrorRate: 1
+
+scenarios:
+
+* name: "Unpaginated Quotes"
+  weight: 1
+  flow:
+
+  * get:
+    url: "/api/quotes/unpaginated"
+
+* name: "Paginated Quotes"
+  weight: 0
+  flow:
+
+  * get:
+    url: "/api/quotes?page=1&limit=20"
+
+* name: "Save Favorite"
+  weight: 0
+  flow:
+
+  * post:
+    url: "/api/favorites"
+    headers:
+    Content-Type: "application/json"
+    json:
+    quoteId: 1
